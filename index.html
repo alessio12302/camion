@@ -19,10 +19,10 @@
       min-height: 100vh;
     }
 
-    img {
+    img.logo {
       max-width: 300px;
       height: auto;
-      margin-top: 40px;
+      margin-top: 24px;
     }
 
     h2 {
@@ -34,10 +34,10 @@
     .section-title {
       font-size: 24px;
       font-weight: bold;
-      margin: 10px 0 30px;
+      margin: 10px 0 24px;
     }
 
-    button {
+    button#openGateBtn {
       padding: 15px 30px;
       font-size: 18px;
       background-color: #ffffff;
@@ -47,20 +47,174 @@
       cursor: pointer;
       font-weight: bold;
       display: none;
+      margin-bottom: 12px;
     }
 
-    button:hover {
+    button#openGateBtn:hover {
       background-color: #e6e6e6;
     }
 
     #status, #closed, #geoError {
       font-size: 20px;
-      margin-top: 30px;
+      margin-top: 16px;
+      margin-bottom: 16px;
       display: none;
     }
 
+    .sheet-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      width: 100%;
+      max-width: 380px;
+      box-sizing: border-box;
+      margin-top: 20px;
+      margin-bottom: 24px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    .refresh-btn {
+      background: #ffffff;
+      color: #28a745;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover {
+      background: #e6e6e6;
+    }
+
+    .sheet-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      background-color: #ffffff;
+      border-radius: 8px;
+      cursor: zoom-in;
+      display: none;
+    }
+
+    .gallery-nav {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .nav-btn {
+      background: #ffffff;
+      color: #28a745;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .thumbs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .thumb.active {
+      border-color: #fff3cd;
+      transform: scale(1.05);
+    }
+
+    .sheet-status {
+      font-size: 14px;
+      padding: 24px 10px;
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+    }
+
+    .sheet-caption {
+      font-size: 13px;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .lightbox-btn {
+      background: #ffffff;
+      color: #28a745;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
     .note {
-      margin-top: 40px;
+      margin-top: 24px;
       font-size: 16px;
       max-width: 90%;
     }
@@ -69,7 +223,7 @@
 <body>
 
   <!-- Logo -->
-  <img src="IMG_0139.PNG" alt="Logo Amadori">
+  <img class="logo" src="IMG_0139.PNG" alt="Logo Amadori">
 
   <h2>Allevamento di Morro D Oro</h2>
   <div class="section-title">Ingresso Camion</div>
@@ -79,25 +233,166 @@
   <div id="status">Il cancello si sta aprendo...</div>
   <div id="closed">Accesso non disponibile, torna più tardi.</div>
   <div id="geoError">Uhm, non sei davanti al cancello…</div>
-  
+
+  <!-- Galleria fogli di scarico da Telegram -> Drive (sotto il tasto cancello) -->
+  <div class="sheet-card">
+    <div class="sheet-header">
+      <div class="sheet-title">Fogli di scarico mangime</div>
+      <button type="button" class="refresh-btn" onclick="caricaFogliDaDrive()">Aggiorna</button>
+    </div>
+
+    <div id="sheetStatus" class="sheet-status">Caricamento fogli...</div>
+    <img
+      id="sheetImg"
+      class="sheet-img"
+      alt="Foglio di scarico mangime"
+      onclick="apriZoom()"
+    >
+
+    <div id="galleryNav" class="gallery-nav">
+      <button type="button" id="prevBtn" class="nav-btn" onclick="cambiaFoto(-1)">◀ Prec</button>
+      <span id="counterLabel">1 / 1</span>
+      <button type="button" id="nextBtn" class="nav-btn" onclick="cambiaFoto(1)">Succ ▶</button>
+    </div>
+
+    <div id="thumbs" class="thumbs"></div>
+    <div id="sheetCaption" class="sheet-caption">Tocca l'immagine per ingrandirla</div>
+  </div>
+
+  <!-- Lightbox a schermo intero -->
+  <div id="lightbox" class="lightbox" onclick="chiudiZoom(event)">
+    <img id="lightboxImg" alt="Foglio di scarico mangime ingrandito">
+    <div class="lightbox-controls" onclick="event.stopPropagation()">
+      <button type="button" class="lightbox-btn" onclick="cambiaFoto(-1)">◀ Prec</button>
+      <button type="button" class="lightbox-btn" onclick="cambiaFoto(1)">Succ ▶</button>
+      <button type="button" class="lightbox-btn" onclick="chiudiZoom()">Chiudi</button>
+    </div>
+  </div>
+
   <div class="note">
     Ricorda di accettare/consentire la posizione attuale del tuo dispositivo per il corretto funzionamento.<br>
     Per l'entrata NON PREMERE il pulsante se non sei presente davanti al cancello.<br>
     In uscita PREMERE quando si riparte dal capannone.<br>
     Se non funziona, contattare il custode.
-  </div> 
+  </div>
 
   <script>
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyAOGs6-gI4uAsgn_mCsIj5dZKZj6gzXd_Dw9AQbc5pSzIfboMk8RtyiaVJeSB7m93D/exec";
+
     const button = document.getElementById("openGateBtn");
     const statusMsg = document.getElementById("status");
     const closedMsg = document.getElementById("closed");
     const geoErrorMsg = document.getElementById("geoError");
+
+    const lightbox = document.getElementById("lightbox");
+    const sheetImg = document.getElementById("sheetImg");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const sheetStatus = document.getElementById("sheetStatus");
+    const sheetCaption = document.getElementById("sheetCaption");
+    const galleryNav = document.getElementById("galleryNav");
+    const counterLabel = document.getElementById("counterLabel");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const thumbsEl = document.getElementById("thumbs");
 
     const latConsentita = 42.67624;
     const lonConsentita = 13.92359;
     const raggioInMetri = 1000;
 
     let geoWatcherId = null;
+    let photos = [];
+    let currentIndex = 0;
+
+    function renderGallery() {
+      thumbsEl.innerHTML = "";
+
+      if (!photos.length) {
+        sheetImg.style.display = "none";
+        galleryNav.style.display = "none";
+        sheetStatus.style.display = "block";
+        sheetStatus.textContent = "Nessun foglio attivo al momento.";
+        sheetCaption.textContent = "Invia una o più foto su Telegram per aggiornarli.";
+        return;
+      }
+
+      if (currentIndex >= photos.length) currentIndex = 0;
+      const current = photos[currentIndex];
+
+      sheetImg.src = current.dataUrl;
+      lightboxImg.src = current.dataUrl;
+      sheetImg.style.display = "block";
+      sheetStatus.style.display = "none";
+
+      if (photos.length > 1) {
+        galleryNav.style.display = "flex";
+        counterLabel.textContent = `${currentIndex + 1} / ${photos.length}`;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === photos.length - 1;
+      } else {
+        galleryNav.style.display = "none";
+      }
+
+      photos.forEach((p, idx) => {
+        const t = document.createElement("img");
+        t.src = p.dataUrl;
+        t.alt = `Foglio ${idx + 1}`;
+        t.className = "thumb" + (idx === currentIndex ? " active" : "");
+        t.onclick = () => {
+          currentIndex = idx;
+          renderGallery();
+        };
+        thumbsEl.appendChild(t);
+      });
+
+      const updatedText = current.updated
+        ? `Aggiornato: ${new Date(current.updated).toLocaleString("it-IT")} — `
+        : "";
+      sheetCaption.textContent = `${updatedText}Tocca l'immagine per ingrandirla`;
+    }
+
+    function cambiaFoto(delta) {
+      if (!photos.length) return;
+      const next = currentIndex + delta;
+      if (next >= 0 && next < photos.length) {
+        currentIndex = next;
+        renderGallery();
+      }
+    }
+
+    async function caricaFogliDaDrive() {
+      if (!SHEET_API_URL) {
+        sheetStatus.textContent = "Configura SHEET_API_URL con il link Apps Script.";
+        return;
+      }
+
+      sheetStatus.style.display = "block";
+      sheetStatus.textContent = "Aggiornamento fogli...";
+
+      try {
+        const url = `${SHEET_API_URL}${SHEET_API_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+
+        photos = Array.isArray(data.photos) ? data.photos : [];
+        currentIndex = 0;
+        renderGallery();
+      } catch (e) {
+        sheetStatus.style.display = "block";
+        sheetStatus.textContent = "Impossibile caricare i fogli da Drive.";
+      }
+    }
+
+    function apriZoom() {
+      if (photos.length) {
+        lightbox.classList.add("open");
+      }
+    }
+
+    function chiudiZoom(event) {
+      if (!event || event.target === lightbox) {
+        lightbox.classList.remove("open");
+      }
+    }
 
     function distanza(lat1, lon1, lat2, lon2) {
       const R = 6371e3;
@@ -140,7 +435,7 @@
       resetMessaggi();
 
       const distanzaUtente = distanza(lat, lon, latConsentita, lonConsentita);
-      const lastClick = parseInt(localStorage.getItem("gateClickTime") || "0");
+      const lastClick = parseInt(localStorage.getItem("gateClickTime") || "0", 10);
       const now = Date.now();
       const secondsPassed = (now - lastClick) / 1000;
 
@@ -166,7 +461,7 @@
             const lon = position.coords.longitude;
             checkAccess(lat, lon);
           },
-          (error) => {
+          () => {
             resetMessaggi();
             geoErrorMsg.textContent = "Errore nella geolocalizzazione.";
             geoErrorMsg.style.display = "block";
@@ -186,10 +481,14 @@
       }
     }
 
-    window.addEventListener("load", startWatchingPosition);
+    window.addEventListener("load", () => {
+      caricaFogliDaDrive();
+      startWatchingPosition();
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
+        caricaFogliDaDrive();
         startWatchingPosition();
       } else {
         stopWatchingPosition();
@@ -198,4 +497,4 @@
   </script>
 
 </body>
-</html
+</html>
