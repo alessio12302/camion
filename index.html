@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Amadori - Cancello</title>
-
   <style>
     body {
       margin: 0;
@@ -66,848 +64,138 @@
       font-size: 16px;
       max-width: 90%;
     }
-
-    /* =================================
-       FOGLI DI SCARICO MANGIME
-    ================================= */
-
-    #documentiSection {
-      width: 100%;
-      max-width: 650px;
-      margin-top: 45px;
-      padding-bottom: 40px;
-    }
-
-    #documentiSection h2 {
-      font-size: 24px;
-      font-weight: bold;
-    }
-
-    #docsStatus {
-      margin: 20px 0;
-      font-size: 16px;
-    }
-
-    #docsList {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      margin-top: 20px;
-    }
-
-    .doc-card {
-      background: white;
-      color: #222;
-      border-radius: 12px;
-      padding: 16px;
-      text-align: left;
-      box-shadow: 0 3px 8px rgba(0,0,0,.15);
-    }
-
-    .doc-name {
-      font-size: 17px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
-
-    .doc-date {
-      color: #666;
-      font-size: 13px;
-      margin: 8px 0 14px;
-    }
-
-    .doc-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .doc-action {
-      display: inline-block;
-      padding: 11px 16px;
-      border-radius: 7px;
-      background: #28a745;
-      color: white;
-      text-decoration: none;
-      border: none;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .doc-action:hover {
-      opacity: .85;
-      background: #218838;
-    }
-
-    .doc-action.download {
-      background: #1769aa;
-    }
-
-    #refreshDocsBtn {
-      display: inline-block;
-      margin-top: 20px;
-    }
-
-    /* =================================
-       VISUALIZZATORE DOCUMENTI
-    ================================= */
-
-    #docViewer {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.95);
-      z-index: 9999;
-      padding: 15px;
-      box-sizing: border-box;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    #viewerToolbar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-    }
-
-    #viewerContent {
-      width: 100%;
-      height: 85%;
-      max-width: 1100px;
-      background: white;
-      overflow: auto;
-      border-radius: 8px;
-    }
-
-    #viewerContent iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    #viewerContent img {
-      display: block;
-      max-width: none;
-      max-height: none;
-      width: auto;
-      height: auto;
-      margin: 0 auto;
-      transform-origin: top left;
-    }
-
-    .viewer-btn {
-      display: inline-block;
-      padding: 10px 13px;
-      border: none;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 14px;
-    }
-
-    #viewerClose {
-      background: #dc3545;
-      color: white;
-    }
-
-    #viewerClose:hover {
-      background: #bd2130;
-    }
-
-    @media(max-width:600px) {
-      body {
-        padding: 12px;
-      }
-
-      #documentiSection {
-        width: 100%;
-      }
-
-      #viewerContent {
-        height: 80%;
-      }
-
-      #viewerToolbar {
-        gap: 5px;
-      }
-
-      .viewer-btn {
-        padding: 9px;
-        font-size: 12px;
-      }
-    }
-
   </style>
 </head>
-
 <body>
 
-  <!-- LOGO -->
+  <!-- Logo -->
   <img src="IMG_0139.PNG" alt="Logo Amadori">
 
   <h2>Allevamento di Morro D Oro</h2>
-
   <div class="section-title">Ingresso Camion</div>
 
-  <!-- CANCELLO -->
-  <button id="openGateBtn" onclick="apriCancello()">
-    Apri Cancello
-  </button>
+  <button id="openGateBtn" onclick="apriCancello()">Apri Cancello</button>
 
-  <div id="status">
-    Il cancello si sta aprendo...
-  </div>
-
-  <div id="closed">
-    Accesso non disponibile, torna più tardi.
-  </div>
-
-  <div id="geoError">
-    Uhm, non sei davanti al cancello…
-  </div>
-
+  <div id="status">Il cancello si sta aprendo...</div>
+  <div id="closed">Accesso non disponibile, torna più tardi.</div>
+  <div id="geoError">Uhm, non sei davanti al cancello…</div>
+  
   <div class="note">
-    Ricorda di accettare/consentire la posizione attuale
-    del tuo dispositivo per il corretto funzionamento.
-    <br><br>
-    Per l'entrata NON PREMERE il pulsante se non sei
-    presente davanti al cancello.
-    <br><br>
-    In uscita PREMERE quando si riparte dal capannone.
-    <br><br>
+    Ricorda di accettare/consentire la posizione attuale del tuo dispositivo per il corretto funzionamento.<br>
+    Per l'entrata NON PREMERE il pulsante se non sei presente davanti al cancello.<br>
+    In uscita PREMERE quando si riparte dal capannone.<br>
     Se non funziona, contattare il custode.
-  </div>
-
-
-  <!-- =================================
-       FOGLI DI SCARICO MANGIME
-  ================================= -->
-
-  <section id="documentiSection">
-
-    <h2>Fogli di scarico mangime</h2>
-
-    <p>
-      Consulta e scarica i documenti pubblicati.
-    </p>
-
-    <div id="docsStatus">
-      Caricamento documenti...
-    </div>
-
-    <div id="docsList"></div>
-
-    <button
-      id="refreshDocsBtn"
-      class="doc-action"
-      onclick="caricaDocumenti()">
-
-      Aggiorna documenti
-
-    </button>
-
-  </section>
-
-
-  <!-- =================================
-       VISUALIZZATORE DOCUMENTI
-  ================================= -->
-
-  <div id="docViewer">
-
-    <div id="viewerToolbar">
-
-      <button class="viewer-btn"
-        onclick="zoomDoc(1.25)">
-        Ingrandisci +
-      </button>
-
-      <button class="viewer-btn"
-        onclick="zoomDoc(0.8)">
-        Riduci -
-      </button>
-
-      <button class="viewer-btn"
-        onclick="zoomDoc(1, true)">
-        Dimensione originale
-      </button>
-
-      <button
-        id="viewerClose"
-        class="viewer-btn"
-        onclick="chiudiViewer()">
-        Chiudi X
-      </button>
-
-    </div>
-
-    <div id="viewerContent"></div>
-
-  </div>
-
+  </div> 
 
   <script>
-
-    /* =================================
-       CONFIGURAZIONE CANCELLO
-    ================================= */
-
-    const button =
-      document.getElementById("openGateBtn");
-
-    const statusMsg =
-      document.getElementById("status");
-
-    const closedMsg =
-      document.getElementById("closed");
-
-    const geoErrorMsg =
-      document.getElementById("geoError");
-
+    const button = document.getElementById("openGateBtn");
+    const statusMsg = document.getElementById("status");
+    const closedMsg = document.getElementById("closed");
+    const geoErrorMsg = document.getElementById("geoError");
 
     const latConsentita = 42.67624;
     const lonConsentita = 13.92359;
-
     const raggioInMetri = 1000;
 
     let geoWatcherId = null;
 
-
     function distanza(lat1, lon1, lat2, lon2) {
-
       const R = 6371e3;
       const rad = Math.PI / 180;
-
       const φ1 = lat1 * rad;
       const φ2 = lat2 * rad;
-
       const Δφ = (lat2 - lat1) * rad;
       const Δλ = (lon2 - lon1) * rad;
 
-      const a =
-        Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-        Math.cos(φ1) * Math.cos(φ2) *
-        Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-
-      const c = 2 * Math.atan2(
-        Math.sqrt(a),
-        Math.sqrt(1 - a)
-      );
+      const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+                Math.cos(φ1) * Math.cos(φ2) *
+                Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
       return R * c;
     }
 
-
     function isAccessAllowed() {
-
       const now = new Date();
-
       const day = now.getDay();
       const hour = now.getHours();
-
-      return (
-        day >= 1 &&
-        day <= 6 &&
-        hour >= 6 &&
-        hour < 20
-      );
+      return day >= 1 && day <= 6 && hour >= 6 && hour < 20;
     }
-
 
     function apriCancello() {
-
       button.style.display = "none";
-
       statusMsg.style.display = "block";
-
-      fetch(
-        "https://maker.ifttt.com/trigger/CancelloCamion/with/key/gnYYkYK-CXpD4U-5ROjNSCKbsiN5HJ8k8dVPoQklN4U"
-      ).catch(error => {
-        console.error("Errore apertura cancello:", error);
-      });
-
-      localStorage.setItem(
-        "gateClickTime",
-        Date.now().toString()
-      );
-
+      fetch("https://maker.ifttt.com/trigger/CancelloCamion/with/key/gnYYkYK-CXpD4U-5ROjNSCKbsiN5HJ8k8dVPoQklN4U");
+      localStorage.setItem("gateClickTime", Date.now().toString());
     }
 
-
     function resetMessaggi() {
-
       button.style.display = "none";
       statusMsg.style.display = "none";
       closedMsg.style.display = "none";
       geoErrorMsg.style.display = "none";
-
     }
-
 
     function checkAccess(lat, lon) {
-
       resetMessaggi();
 
-      const distanzaUtente = distanza(
-        lat,
-        lon,
-        latConsentita,
-        lonConsentita
-      );
-
-      const lastClick = parseInt(
-        localStorage.getItem("gateClickTime") || "0"
-      );
-
+      const distanzaUtente = distanza(lat, lon, latConsentita, lonConsentita);
+      const lastClick = parseInt(localStorage.getItem("gateClickTime") || "0");
       const now = Date.now();
-
       const secondsPassed = (now - lastClick) / 1000;
 
-
       if (distanzaUtente <= raggioInMetri) {
-
         if (secondsPassed < 120) {
-
           statusMsg.style.display = "block";
-
         } else if (isAccessAllowed()) {
-
           button.style.display = "inline-block";
-
         } else {
-
           closedMsg.style.display = "block";
-
         }
-
       } else {
-
         geoErrorMsg.style.display = "block";
-
-        geoErrorMsg.textContent =
-          "Uhm, non sei davanti al cancello…";
-
+        geoErrorMsg.textContent = "Uhm, non sei davanti al cancello…";
       }
-
     }
-
 
     function startWatchingPosition() {
-
-      if (geoWatcherId !== null) return;
-
       if (navigator.geolocation) {
-
         geoWatcherId = navigator.geolocation.watchPosition(
-
           (position) => {
-
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
-
             checkAccess(lat, lon);
-
           },
-
           (error) => {
-
             resetMessaggi();
-
-            geoErrorMsg.textContent =
-              "Errore nella geolocalizzazione.";
-
+            geoErrorMsg.textContent = "Errore nella geolocalizzazione.";
             geoErrorMsg.style.display = "block";
-
           },
-
-          {
-            enableHighAccuracy: true,
-            maximumAge: 10000,
-            timeout: 5000
-          }
-
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
         );
-
       } else {
-
-        geoErrorMsg.textContent =
-          "Il tuo browser non supporta la geolocalizzazione.";
-
+        geoErrorMsg.textContent = "Il tuo browser non supporta la geolocalizzazione.";
         geoErrorMsg.style.display = "block";
-
       }
-
     }
-
 
     function stopWatchingPosition() {
-
       if (geoWatcherId !== null) {
-
-        navigator.geolocation.clearWatch(
-          geoWatcherId
-        );
-
+        navigator.geolocation.clearWatch(geoWatcherId);
         geoWatcherId = null;
-
       }
-
     }
 
+    window.addEventListener("load", startWatchingPosition);
 
-    /* =================================
-       GOOGLE DRIVE - TELEGRAM
-    ================================= */
-
-    const API_URL =
-      "https://script.google.com/macros/s/AKfycbzRB4JOawtsCcSwS6d1S05h4IIVh4B7yp04dqsfnUu4rMgk5ycFF31GMRmeO1c9A6dWCw/exec";
-
-
-    let zoomLivello = 1;
-
-
-    /* =================================
-       CARICAMENTO DOCUMENTI
-    ================================= */
-
-    function caricaDocumenti() {
-
-      const status =
-        document.getElementById("docsStatus");
-
-      status.textContent =
-        "Caricamento documenti...";
-
-      const vecchio =
-        document.getElementById("docsRequest");
-
-      if (vecchio) {
-        vecchio.remove();
-      }
-
-      const script =
-        document.createElement("script");
-
-      script.id = "docsRequest";
-
-      script.src =
-        API_URL +
-        "?action=list&callback=riceviDocumenti&t=" +
-        Date.now();
-
-      script.onerror = function() {
-
-        status.textContent =
-          "Errore nel caricamento dei documenti. Riprova.";
-
-      };
-
-      document.body.appendChild(script);
-
-    }
-
-
-    /* =================================
-       RICEZIONE DOCUMENTI
-    ================================= */
-
-    window.riceviDocumenti = function(documenti) {
-
-      const lista =
-        document.getElementById("docsList");
-
-      const status =
-        document.getElementById("docsStatus");
-
-      lista.replaceChildren();
-
-      if (
-        !Array.isArray(documenti) ||
-        documenti.length === 0
-      ) {
-
-        status.textContent =
-          "Nessun foglio di scarico disponibile.";
-
-        return;
-
-      }
-
-      status.textContent =
-        documenti.length +
-        " documenti disponibili";
-
-
-      documenti.forEach(doc => {
-
-        const card =
-          document.createElement("div");
-
-        card.className = "doc-card";
-
-
-        const nome =
-          document.createElement("div");
-
-        nome.className = "doc-name";
-
-        nome.textContent = doc.nome;
-
-
-        const data =
-          document.createElement("div");
-
-        data.className = "doc-date";
-
-        const dataDocumento = new Date(doc.data);
-
-        data.textContent =
-          isNaN(dataDocumento.getTime())
-            ? ""
-            : dataDocumento.toLocaleString("it-IT");
-
-
-        const actions =
-          document.createElement("div");
-
-        actions.className = "doc-actions";
-
-
-        const visualizza =
-          document.createElement("button");
-
-        visualizza.className = "doc-action";
-
-        visualizza.textContent = "Visualizza";
-
-        visualizza.onclick = function() {
-          apriDocumento(doc);
-        };
-
-
-        const scarica =
-          document.createElement("a");
-
-        scarica.className =
-          "doc-action download";
-
-        scarica.textContent = "Scarica";
-
-        scarica.href = doc.download;
-
-        scarica.target = "_blank";
-
-        scarica.rel = "noopener";
-
-
-        actions.appendChild(visualizza);
-        actions.appendChild(scarica);
-
-        card.appendChild(nome);
-        card.appendChild(data);
-        card.appendChild(actions);
-
-        lista.appendChild(card);
-
-      });
-
-    };
-
-
-    /* =================================
-       VISUALIZZAZIONE DOCUMENTI
-    ================================= */
-
-    function apriDocumento(doc) {
-
-      zoomLivello = 1;
-
-      const viewer =
-        document.getElementById("docViewer");
-
-      const content =
-        document.getElementById("viewerContent");
-
-      content.replaceChildren();
-
-
-      const pdf =
-        doc.tipo === "application/pdf" ||
-        doc.nome.toLowerCase().endsWith(".pdf");
-
-
-      if (pdf) {
-
-        const iframe =
-          document.createElement("iframe");
-
-        iframe.src = doc.preview;
-
-        iframe.title = doc.nome;
-
-        content.appendChild(iframe);
-
-      } else {
-
-        const img =
-          document.createElement("img");
-
-        img.src = doc.image;
-
-        img.alt = doc.nome;
-
-        img.onload = function() {
-
-          zoomLivello = Math.min(
-            1,
-            (content.clientWidth - 20) / img.naturalWidth
-          );
-
-          aggiornaZoom();
-
-        };
-
-        img.onerror = function() {
-
-          content.textContent =
-            "Impossibile visualizzare la fotografia.";
-
-        };
-
-        content.appendChild(img);
-
-      }
-
-
-      viewer.style.display = "flex";
-
-    }
-
-
-    /* =================================
-       ZOOM FOTOGRAFIE
-    ================================= */
-
-    function zoomDoc(fattore, reset = false) {
-
-      const img =
-        document.querySelector("#viewerContent img");
-
-      if (!img) return;
-
-      if (reset) {
-
-        zoomLivello = 1;
-
-      } else {
-
-        zoomLivello *= fattore;
-
-      }
-
-      zoomLivello = Math.max(
-        0.2,
-        Math.min(zoomLivello, 5)
-      );
-
-      aggiornaZoom();
-
-    }
-
-
-    function aggiornaZoom() {
-
-      const img =
-        document.querySelector("#viewerContent img");
-
-      if (img) {
-
-        img.style.width =
-          (img.naturalWidth * zoomLivello) + "px";
-
-      }
-
-    }
-
-
-    /* =================================
-       CHIUSURA VISUALIZZATORE
-    ================================= */
-
-    function chiudiViewer() {
-
-      document.getElementById(
-        "docViewer"
-      ).style.display = "none";
-
-      document.getElementById(
-        "viewerContent"
-      ).replaceChildren();
-
-    }
-
-
-    /* CHIUSURA CON TASTO ESC */
-
-    document.addEventListener("keydown", function(e) {
-
-      if (e.key === "Escape") {
-        chiudiViewer();
-      }
-
-    });
-
-
-    /* =================================
-       AVVIO AUTOMATICO
-    ================================= */
-
-    window.addEventListener("load", function() {
-
-      startWatchingPosition();
-
-      caricaDocumenti();
-
-    });
-
-
-    /* AGGIORNAMENTO DOCUMENTI OGNI 60 SECONDI */
-
-    setInterval(function() {
-
+    document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
-        caricaDocumenti();
+        startWatchingPosition();
+      } else {
+        stopWatchingPosition();
       }
-
-    }, 60000);
-
-
-    /* GESTIONE VISIBILITÀ PAGINA */
-
-    document.addEventListener(
-      "visibilitychange",
-      function() {
-
-        if (document.visibilityState === "visible") {
-
-          startWatchingPosition();
-
-          caricaDocumenti();
-
-        } else {
-
-          stopWatchingPosition();
-
-        }
-
-      }
-    );
-
+    });
   </script>
 
 </body>
-</html>
+</html
